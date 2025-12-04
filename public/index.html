@@ -1,0 +1,120 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gains Generator | High-Protein Meal Builder</title>
+  <link rel="stylesheet" href="./styles/main.css">
+</head>
+<body>
+  <div class="ambient"></div>
+  <main class="shell">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">High-protein meal inspiration</p>
+        <h1>Gains Generator</h1>
+        <p class="lede">Instantly roll balanced plates that hit 50g+ protein with trimmed carbs and fats. Save time and feed your goals.</p>
+      </div>
+      <div class="hero-meta">
+        <span class="pill">50g+ protein</span>
+        <span class="pill low">Low carb + fat</span>
+        <span class="pill ghosty">Includes cooking steps</span>
+      </div>
+    </header>
+
+    <section id="login-screen" class="panel login-panel">
+      <div class="panel-header">
+        <h2>Login to Build Your Plate</h2>
+        <p>Basic gate before the kitchen. Any name + password will do.</p>
+      </div>
+      <form id="login-form" class="stack">
+        <label class="field">
+          <span>Name</span>
+          <input id="login-name" name="name" type="text" placeholder="Coach Alex">
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input id="login-password" name="password" type="password" placeholder="******">
+        </label>
+        <button type="submit" class="primary">Enter kitchen</button>
+        <p id="login-status" class="status" role="status"></p>
+      </form>
+    </section>
+
+    <section id="generator" class="panel hidden">
+      <div class="panel-header">
+        <div>
+          <p class="eyebrow">Randomized recipe</p>
+          <h2 id="meal-title">Today's Protein Build</h2>
+          <p id="meal-description">Pick a protein lane first, then randomize a fresh combo.</p>
+        </div>
+        <div class="control-row">
+          <label class="field inline">
+            <span>Protein focus</span>
+            <select id="protein-select">
+              <option value="">Choose protein</option>
+              <option value="chicken">Chicken</option>
+              <option value="fish">Fish</option>
+              <option value="meat">Meat</option>
+            </select>
+          </label>
+          <label class="field inline small">
+            <span>OpenAI API key (client-side fallback)</span>
+            <input id="openai-key" type="password" placeholder="Leave blank if using proxy" autocomplete="off">
+          </label>
+          <label class="field inline tiny checkbox">
+            <input id="use-ai-images" type="checkbox">
+            <span>Use OpenAI images</span>
+          </label>
+          <button id="generate-btn" class="ghost">Randomize</button>
+        </div>
+        <p id="ai-status" class="status" role="status"></p>
+      </div>
+
+      <div class="meal-grid">
+        <div class="meal-image">
+          <img id="meal-image" alt="Generated meal preview" loading="lazy">
+        </div>
+        <div class="meal-body">
+          <div class="macro-row">
+            <div class="macro">
+              <span>Protein</span>
+              <strong id="macro-protein">--</strong>
+            </div>
+            <div class="macro">
+              <span>Carbs</span>
+              <strong id="macro-carbs">--</strong>
+            </div>
+            <div class="macro">
+              <span>Fats</span>
+              <strong id="macro-fats">--</strong>
+            </div>
+            <div class="macro">
+              <span>Calories</span>
+              <strong id="macro-calories">--</strong>
+            </div>
+          </div>
+
+          <div class="tags" id="meal-tags"></div>
+
+          <div class="split">
+            <div>
+              <h3>Ingredients</h3>
+              <ul id="meal-ingredients" class="bullets"></ul>
+            </div>
+            <div>
+              <h3>Steps</h3>
+              <ol id="meal-steps" class="steps"></ol>
+            </div>
+          </div>
+
+          <div class="tip" id="meal-tip"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <canvas id="meal-canvas" width="640" height="360" aria-hidden="true"></canvas>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
