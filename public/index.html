@@ -41,6 +41,19 @@
       </form>
     </section>
 
+    <section class="panel hidden" id="nav-bar">
+      <div class="nav-bar">
+        <div>
+          <p class="eyebrow">Navigation</p>
+          <h2>Pick your view</h2>
+        </div>
+        <div class="nav-actions">
+          <button id="nav-meals" class="pill-btn active">Meal Generator</button>
+          <button id="nav-groceries" class="pill-btn">Shopping List</button>
+        </div>
+      </div>
+    </section>
+
     <section id="generator" class="panel hidden">
       <div class="panel-header">
         <div>
@@ -48,11 +61,11 @@
           <h2 id="meal-title">Today's Protein Build</h2>
           <p id="meal-description">Pick a protein lane first, then randomize a fresh combo.</p>
         </div>
-        <div class="control-row">
-          <label class="field inline">
-            <span>Protein focus</span>
-            <select id="protein-select">
-              <option value="">Choose protein</option>
+          <div class="control-row">
+            <label class="field inline">
+              <span>Protein focus</span>
+              <select id="protein-select">
+                <option value="">Choose protein</option>
               <option value="chicken">Chicken</option>
               <option value="fish">Fish</option>
               <option value="meat">Meat</option>
@@ -111,6 +124,73 @@
           <div class="tip" id="meal-tip"></div>
         </div>
       </div>
+    </section>
+
+    <section id="groceries" class="panel hidden">
+      <div class="panel-header">
+        <div>
+          <p class="eyebrow">Grocery planner</p>
+          <h2>Shopping list builder</h2>
+          <p>Choose weeks, lock a protein lane, and get a batched grocery list.</p>
+        </div>
+        <div class="control-row">
+          <label class="field inline">
+            <span>Protein focus</span>
+            <select id="protein-select-grocery">
+              <option value="">Mixed (all proteins)</option>
+              <option value="chicken">Chicken</option>
+              <option value="fish">Fish</option>
+              <option value="meat">Meat</option>
+            </select>
+          </label>
+          <label class="field inline tiny">
+            <span>Weeks</span>
+            <select id="weeks-select">
+              <option value="1">1 week</option>
+              <option value="2">2 weeks</option>
+              <option value="3">3 weeks</option>
+              <option value="4">4 weeks</option>
+            </select>
+          </label>
+          <button id="grocery-generate" class="ghost">Build grocery list</button>
+        </div>
+      </div>
+      <p id="grocery-meta" class="eyebrow" style="margin-top:-6px;"></p>
+      <div id="grocery-macros" class="macro-row mini"></div>
+      <div class="split">
+        <div>
+          <h3>Planned meals</h3>
+          <div class="table">
+            <div class="table-head">
+              <div class="cell shrink">#</div>
+              <div class="cell">Meal</div>
+            </div>
+            <div id="grocery-plan" class="table-body"></div>
+          </div>
+          <p class="hint">Already have some of these? Click items below to mark "have it" so you skip buying.</p>
+          <div class="cart-panel">
+            <div class="cart-header">
+              <h3>Cart</h3>
+              <span class="pill-mini" id="cart-count">0</span>
+            </div>
+            <p class="hint">Add items you need to buy. Click items in categories to mark “have it,” or use Add to cart.</p>
+            <div id="cart-list" class="cart-list"></div>
+          </div>
+        </div>
+        <div>
+          <h3>Grocery items</h3>
+          <div id="grocery-categories" class="category-grid"></div>
+        </div>
+      </div>
+      <div class="calendar">
+        <div class="calendar-header">
+          <h3>Meal Calendar</h3>
+          <p class="hint">Drag meals into the calendar to set when you’ll eat them this month.</p>
+          <div id="calendar-title" class="calendar-title"></div>
+        </div>
+        <div class="calendar-grid" id="calendar-days"></div>
+      </div>
+      <p id="grocery-status" class="status" role="status"></p>
     </section>
   </main>
 
