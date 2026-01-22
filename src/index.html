@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gains Generator | High-Protein Meal Builder</title>
+  <link rel="stylesheet" href="./styles/main.css">
+</head>
+<body>
+  <div class="ambient"></div>
+  <main class="shell">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Plan -> Shop -> Cook</p>
+        <h1>Gains Generator</h1>
+        <p class="lede">Generate a realistic plan, build a store-ready list, and glide through cooking without changing tabs.</p>
+      </div>
+      <div class="hero-meta">
+        <span class="pill">50g+ protein</span>
+        <span class="pill low">Low carb + fat</span>
+        <span class="pill ghosty">Includes cooking steps</span>
+      </div>
+    </header>
+
+    <section class="panel" id="nav-bar">
+      <div class="nav-bar">
+        <div>
+          <p class="eyebrow">Top-level modes</p>
+          <h2>Plan - Shop - Cook</h2>
+          <p class="hint" id="nav-hint">Land on Plan, generate, then head to Shop.</p>
+        </div>
+        <div class="nav-actions">
+          <button id="nav-plan" class="pill-btn active" data-mode="plan">Plan</button>
+          <button id="nav-shop" class="pill-btn" data-mode="shop">Shop</button>
+          <button id="nav-cook" class="pill-btn" data-mode="cook">Cook</button>
+          <button id="retake-setup" class="ghost mini">Change goals</button>
+          <button id="reset-storage" class="ghost mini">Reset saved data</button>
+        </div>
+      </div>
+      <div class="nav-sub">
+        <p id="next-step-message" class="hint">Generate a plan in under 2 minutes, then start shopping.</p>
+        <button id="next-step-btn" class="primary mini hidden" data-target="shop">Start shopping</button>
+        <div class="profile-strip">
+          <div id="profile-summary" class="profile-summary"></div>
+          <button id="profile-edit" class="ghost mini">Edit profile</button>
+        </div>
+      </div>
+      <div id="profile-editor" class="profile-editor hidden">
+        <form id="profile-editor-form" class="profile-editor-form" onsubmit="return false;">
+          <label class="field inline tiny">
+            <span>Goal</span>
+            <select id="profile-editor-goal">
+              <option value="cut">Cut</option>
+              <option value="bulk">Bulk</option>
+              <option value="maintain">Maintain</option>
+              <option value="high-protein">High protein</option>
+            </select>
+          </label>
+          <label class="field inline tiny">
+            <span>Protein lane</span>
+            <select id="profile-editor-lane">
+              <option value="any">Any</option>
+              <option value="chicken">Chicken</option>
+              <option value="fish">Fish</option>
+              <option value="meat">Meat</option>
+            </select>
+          </label>
+          <label class="field inline tiny">
+            <span>Protein min</span>
+            <input id="profile-editor-protein" type="number" min="10" value="50">
+          </label>
+          <label class="field inline tiny">
+            <span>Weeks default</span>
+            <select id="profile-editor-weeks">
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+            </select>
+          </label>
+          <div class="profile-editor-actions">
+            <button id="profile-editor-save" class="primary mini" type="button">Save</button>
+            <button id="profile-editor-cancel" class="ghost mini" type="button">Cancel</button>
+            <button id="profile-editor-reset" class="ghost mini" type="button">Reset profile</button>
+            <button class="ghost mini" type="button" onclick="document.getElementById('profile-editor')?.classList.add('hidden');">Close</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section id="mode-plan" class="mode">
+      <section id="generator" class="panel">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">Generator</p>
+            <h2 id="meal-title">Today's Protein Build</h2>
+            <p id="meal-description">Pick a protein lane, roll a recipe, then drop it into the plan.</p>
+          </div>
+          <div class="control-row">
+            <label class="field inline">
+              <span>Protein focus</span>
+              <select id="protein-select">
+                <option value="">Choose protein</option>
+                <option value="chicken">Chicken</option>
+                <option value="fish">Fish</option>
+                <option value="meat">Meat</option>
+              </select>
+            </label>
+            <label class="field inline tiny">
+              <span>Servings</span>
+              <select id="serving-select">
+                <option value="1">1x</option>
+                <option value="2">2x</option>
+                <option value="4">4x</option>
+              </select>
+            </label>
+            <button id="generate-btn" class="ghost">Randomize</button>
+            <button id="favorite-toggle" class="ghost">* Favorite</button>
+          </div>
+        </div>
+
+        <div class="meal-grid">
+          <div class="meal-image">
+            <img id="meal-image" alt="Generated meal preview" loading="lazy">
+          </div>
+          <div class="meal-body">
+            <div class="macro-row">
+              <div class="macro">
+                <span>Protein</span>
+                <strong id="macro-protein">--</strong>
+              </div>
+              <div class="macro">
+                <span>Carbs</span>
+                <strong id="macro-carbs">--</strong>
+              </div>
+              <div class="macro">
+                <span>Fats</span>
+                <strong id="macro-fats">--</strong>
+              </div>
+              <div class="macro">
+                <span>Calories</span>
+                <strong id="macro-calories">--</strong>
+              </div>
+            </div>
+
+            <div class="tags" id="meal-tags"></div>
+
+            <div class="split">
+              <div>
+                <h3>Ingredients</h3>
+                <ul id="meal-ingredients" class="bullets"></ul>
+              </div>
+              <div>
+                <h3>Steps</h3>
+                <ol id="meal-steps" class="steps"></ol>
+              </div>
+            </div>
+
+            <div class="tip" id="meal-tip"></div>
+          </div>
+        </div>
+
+        <section class="panel sub" id="favorites-panel">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Favorites</p>
+              <h3>Saved plates</h3>
+              <p class="hint">Click a saved plate to load it into the generator.</p>
+            </div>
+            <p id="favorites-status" class="status" role="status"></p>
+          </div>
+          <div id="favorites-list" class="stack"></div>
+        </section>
+      </section>
+
+      <section id="plan-builder" class="panel sub">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">Planner</p>
+            <h2>Plan + macros</h2>
+            <p class="hint">Generate 1-4 weeks, replace any meal, and view daily averages.</p>
+          </div>
+          <div class="control-row">
+            <label class="field inline">
+              <span>Protein focus</span>
+              <select id="protein-select-grocery">
+                <option value="">Mixed (all proteins)</option>
+                <option value="chicken">Chicken</option>
+                <option value="fish">Fish</option>
+                <option value="meat">Meat</option>
+              </select>
+            </label>
+            <label class="field inline tiny">
+              <span>Weeks</span>
+              <select id="weeks-select">
+                <option value="1">1 week</option>
+                <option value="2">2 weeks</option>
+                <option value="3">3 weeks</option>
+                <option value="4">4 weeks</option>
+              </select>
+            </label>
+            <button id="grocery-generate" class="primary">Generate plan</button>
+            <div class="export-actions">
+              <button class="ghost mini" data-action="grocery-copy" type="button">Copy list</button>
+              <button class="ghost mini" data-action="grocery-print" type="button">Print</button>
+              <button class="ghost mini" data-action="grocery-csv" type="button">Download CSV</button>
+            </div>
+          </div>
+        </div>
+        <p id="grocery-meta" class="eyebrow" style="margin-top:-6px;"></p>
+        <div id="plan-macro-totals"></div>
+        <div id="grocery-macros" class="macro-row mini"></div>
+        <div class="split">
+          <div>
+            <h3>Planned meals</h3>
+            <div class="table">
+              <div class="table-head">
+                <div class="cell shrink">#</div>
+                <div class="cell">Meal</div>
+                <div class="cell shrink">Fav</div>
+                <div class="cell shrink">Replace</div>
+              </div>
+              <div id="grocery-plan" class="table-body"></div>
+            </div>
+            <details id="replace-filters" class="stack" open>
+              <summary id="replace-filters-toggle" class="hint">Replacement filters (optional)</summary>
+              <div class="split">
+                <label class="field inline tiny">
+                  <span>Protein min (g)</span>
+                  <input id="filter-protein-min" type="number" min="0" placeholder="50">
+                </label>
+                <label class="field inline tiny">
+                  <span>Calories max</span>
+                  <input id="filter-calories-max" type="number" min="0" placeholder="600">
+                </label>
+                <label class="field inline">
+                  <span>Include tags (comma list)</span>
+                  <input id="filter-include-tags" type="text" placeholder="grill, low carb">
+                </label>
+                <label class="field inline">
+                  <span>Exclude tags (comma list)</span>
+                  <input id="filter-exclude-tags" type="text" placeholder="comfort, pasta">
+                </label>
+              </div>
+            </details>
+            <div class="next-step">
+              <p class="hint">Ready to shop-> Your grocery list is already built.</p>
+              <button id="plan-to-shop" class="primary ghost">Start shopping</button>
+            </div>
+          </div>
+          <div>
+            <h3>Grocery items</h3>
+            <div id="grocery-categories" class="category-grid"></div>
+          </div>
+        </div>
+        <div class="calendar">
+          <div class="calendar-header">
+            <h3>Meal Calendar</h3>
+            <p class="hint">Drag meals onto days. Cook view pulls from here.</p>
+            <div id="calendar-title" class="calendar-title"></div>
+          </div>
+          <div class="calendar-grid" id="calendar-days"></div>
+        </div>
+        <div id="schedule-macro-totals" class="stack"></div>
+        <p id="grocery-status" class="status" role="status"></p>
+      </section>
+    </section>
+
+    <section id="mode-shop" class="mode hidden">
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">Shop</p>
+            <h2>Grocery list</h2>
+            <p class="hint">One list. Edit quantities or notes, then switch to checklist when in-store.</p>
+          </div>
+          <div class="control-row">
+            <button id="shop-edit-tab" class="pill-btn active" data-view="edit">Edit list</button>
+            <button id="shop-checklist-tab" class="pill-btn" data-view="shop">Shop view</button>
+          </div>
+        </div>
+        <div id="shop-meta" class="eyebrow"></div>
+      </section>
+      <section id="grocery-edit-view" class="panel sub">
+        <div class="split">
+          <div>
+            <h3>List by category</h3>
+            <div id="grocery-edit-list" class="category-grid"></div>
+          </div>
+          <div>
+            <div class="cart-panel">
+              <div class="cart-header">
+                <h3>Add custom item</h3>
+                <span class="pill-mini" id="cart-count">0</span>
+              </div>
+              <div class="stack">
+                <label class="field">
+                  <span>Item</span>
+                  <input id="custom-item-name" type="text" placeholder="Greek yogurt">
+                </label>
+                <label class="field">
+                  <span>Category</span>
+                  <input id="custom-item-category" type="text" placeholder="Dairy">
+                </label>
+                <div class="split">
+                  <label class="field inline tiny">
+                    <span>Qty</span>
+                    <input id="custom-item-qty" type="number" min="1" value="1">
+                  </label>
+                  <label class="field inline">
+                    <span>Notes</span>
+                    <input id="custom-item-notes" type="text" placeholder="brand, size">
+                  </label>
+                </div>
+                <button id="add-custom-item" class="ghost">Add to list</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="store-mode" class="panel sub hidden">
+        <div class="store-sticky">
+          <div>
+            <p class="eyebrow">Shop view</p>
+            <p id="store-progress" class="status"></p>
+          </div>
+          <div class="store-actions">
+            <button class="ghost mini" data-action="grocery-copy" type="button">Copy</button>
+            <button class="ghost mini" data-action="grocery-print" type="button">Print</button>
+            <button class="ghost mini" data-action="grocery-csv" type="button">CSV</button>
+            <button id="store-reset" class="ghost mini">Reset trip</button>
+            <button id="shop-back-to-edit" class="ghost mini">Back to edit</button>
+          </div>
+        </div>
+        <div id="store-list" class="store-list"></div>
+      </section>
+    </section>
+
+    <section id="mode-cook" class="mode hidden">
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">Cook</p>
+            <h2>Today + tomorrow</h2>
+            <p class="hint">Pulls from your calendar first, then the plan queue.</p>
+          </div>
+          <div class="control-row">
+            <label class="field inline tiny">
+              <span>Servings</span>
+              <select id="cook-serving-select">
+                <option value="1">1x</option>
+                <option value="2">2x</option>
+                <option value="4">4x</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <div id="cook-days" class="stack"></div>
+      </section>
+    </section>
+  </main>
+
+  <div id="onboarding" class="onboarding hidden" aria-hidden="true">
+    <div class="onboarding-panel panel">
+      <div class="onboarding-head">
+        <div>
+          <p class="eyebrow">Setup</p>
+          <h2 id="onboarding-title">Dial in your flow</h2>
+          <p class="hint" id="onboarding-subhead">Quick questions to size your plan.</p>
+        </div>
+        <span id="onboarding-progress" class="pill-mini ghosty">Step 1/6</span>
+      </div>
+      <div id="onboarding-body" class="onboarding-body"></div>
+      <div class="onboarding-footer">
+        <div class="onboarding-footer-left">
+          <button id="onboarding-back" class="ghost">Back</button>
+          <button id="onboarding-skip" class="ghost mini">Skip</button>
+        </div>
+        <button id="onboarding-next" class="primary">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="meal-canvas" width="640" height="360" aria-hidden="true"></canvas>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
